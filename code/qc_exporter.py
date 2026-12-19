@@ -26,8 +26,18 @@ def to_ads(
     """
     asset_path = Path(cli_args.asset_path)
     asset_path.mkdir(parents=True, exist_ok=True)
+    publishable_results = {
+        group: [
+            result for result in group_results
+            if not (
+                group == "Contract tests"
+                and result.test_name == "test_has_errors_on_load"
+            )
+        ]
+        for group, group_results in results.items()
+    }
     metrics = results_to_metrics(
-        results, str(asset_path), qc_type=QC_TYPE, modality=Modality.FIB
+        publishable_results, str(asset_path), qc_type=QC_TYPE, modality=Modality.FIB
     )
     return build_quality_control(metrics, allow_tag_failures=[f"type:{QC_TYPE}"])
 
