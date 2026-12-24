@@ -87,7 +87,7 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "aind-contraqctor-to-schema-export" },
-    { name = "aind-physiology-fip" },
+    { name = "aind-physiology-fip", extra = ["data"] },
     { name = "log-schema" },
     { name = "watchtower" },
 ]
@@ -100,7 +100,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "aind-contraqctor-to-schema-export", git = "https://github.com/AllenNeuralDynamics/aind-contraqctor-to-schema-export.git?rev=v0.2.0" },
-    { name = "aind-physiology-fip", specifier = ">=0.6.0,<0.7" },
+    { name = "aind-physiology-fip", extras = ["data"], specifier = ">=0.6.0,<0.7" },
     { name = "log-schema", specifier = "==0.2.10.dev1" },
     { name = "watchtower" },
 ]
@@ -119,6 +119,12 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/6e/b6/348f17ef08680b1d58a383a33b6a7cd656d5329c4f8305e6d8d0c6dc0cae/aind_physiology_fip-0.6.0.tar.gz", hash = "sha256:7f89b1be23b950d6f4cc775a46dc7da581e1420c182f900c54a9b4bf304599e9", size = 11473, upload-time = "2026-12-24T17:15:30.484Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/c5/18/a2eedf0f3eff8ee07e0a7847b82e02c0a1299081399d92af33bcc7223834/aind_physiology_fip-0.6.0-py3-none-any.whl", hash = "sha256:657d2be04bfba096d3e8b6e708186d16c8444760a83a3c8cf718c04d7419b833", size = 14557, upload-time = "2026-12-24T17:15:29.645Z" },
+]
+
+[package.optional-dependencies]
+data = [
+    { name = "contraqctor" },
+    { name = "opencv-python" },
 ]
 
 [[package]]
