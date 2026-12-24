@@ -2,12 +2,18 @@ import json
 import logging
 import os
 
-from aind_physiology_fip import data_qc
+from aind_contraqctor_to_schema_export import (
+    build_quality_control,
+    results_folder_to_metrics,
+)
+from aind_data_schema_models.modalities import Modality
+from aind_physiology_fip.data_qc import DataQcCli
 from log_schema import setup_logging
 from pathlib import Path
 from pydantic import Field
 from pydantic_settings import BaseSettings
-from qc_exporter import to_ads, QCCli
+
+QC_TYPE = "FIP Harp QC Suite"
 
 
 class InputSettings(BaseSettings, cli_parse_args=True):
@@ -50,17 +56,16 @@ def run() -> None:
 
     logging.info("Begin processing...", extra={"event_type": "stage_start"})
     logging.info(f"Running qc on primary data {acquisition_name}")
-    parsed_args = QCCli(
-        data_path=primary_data_path[0], qc_json_path=settings.output_directory, asset_path=settings.output_directory / "qc-raw"
+    raw_qc_path = settings.output_directory / "qc-raw"
+    DataQcCli(data_path=primary_data_path[0], output_path=raw_qc_path).cli_cmd()
+    qc_json_path = settings.output_directory / "quality_control.json"
+    metrics = results_folder_to_metrics(
+        raw_qc_path, qc_json_path, qc_type=QC_TYPE, modality=Modality.FIB
     )
-    dataset = data_qc.dataset(parsed_args.data_path)
+    # Failing checks are reported but never fail the asset.
+    quality_control = build_quality_control(metrics, allow_tag_failures=[f"type:{QC_TYPE}"])
+    qc_json_path.write_text(quality_control.model_dump_json(indent=2), encoding="utf-8")
 
-    runner = data_qc._run_tests(dataset)
-    qc_json = to_ads(runner, parsed_args)
-    if parsed_args.qc_json_path is not None:
-        with open(parsed_args.qc_json_path / "quality_control.json", "w", encoding="utf-8") as f:
-            f.write(qc_json.model_dump_json(indent=2))
-    
     logging.info(f"Finished qc. Output saved to {settings.output_directory}")
     logging.info("Pipeline stage completed", extra={"event_type": "stage_complete"})
 
